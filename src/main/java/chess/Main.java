@@ -30,7 +30,8 @@ class ChessGame {
 
     private boolean humanWhite = true;
     private int difficulty = 3;
-    private long whiteMillis = 10 * 60_000L, blackMillis = 10 * 60_000L;
+    private long whiteMillis = 10 * 60_000L;
+    private long blackMillis = 10 * 60_000L;
     private long turnStarted;
 
     void run() {
@@ -49,6 +50,7 @@ class ChessGame {
         humanWhite = !in.nextLine().trim().equalsIgnoreCase("B");
 
         System.out.print("Level AI (1=Easy, 2=Medium, 3=Hard) [2]: ");
+
         try {
             difficulty = Math.max(1, Math.min(3,
                     Integer.parseInt(in.nextLine().trim())));
@@ -126,7 +128,7 @@ class ChessGame {
             updateClock(whiteTurn);
         }
 
-        System.out.println("Riwayat langkah:");
+        System.out.println("\nRiwayat langkah:");
         history.forEach(System.out::println);
     }
 
@@ -453,6 +455,18 @@ class Board {
 
     Map<String, Integer> repetitions = new HashMap<>();
 
+    // ================= ANSI COLORS =================
+
+    private static final String RESET = "\u001B[0m";
+
+    // Warna petak
+    private static final String LIGHT_SQUARE = "\u001B[47m";
+    private static final String DARK_SQUARE = "\u001B[100m";
+
+    // Warna bidak
+    private static final String WHITE_PIECE = "\u001B[94m";
+    private static final String BLACK_PIECE = "\u001B[30m";
+
     Board() {
         setup();
     }
@@ -507,45 +521,75 @@ class Board {
         return r >= 0 && r < 8 && c >= 0 && c < 8;
     }
 
+    // ================= COLORED CHESS BOARD =================
+
     void print() {
+        String RESET = "\u001B[0m";
+        String LIGHT = "\u001B[47m";
+        String DARK = "\u001B[100m";
+
+        String WHITE_PIECE = "\u001B[94m";
+        String BLACK_PIECE = "\u001B[30m";
+
+        System.out.println();
+        System.out.println("       CHESS MASTER");
         System.out.println("    a   b   c   d   e   f   g   h");
-        System.out.println("  +---+---+---+---+---+---+---+---+");
 
         for (int r = 0; r < 8; r++) {
-            System.out.print((8 - r) + " | ");
+            System.out.print("  +");
+
+            for (int c = 0; c < 8; c++)
+                System.out.print("---+");
+
+            System.out.println();
+            System.out.print((8 - r) + " |");
 
             for (int c = 0; c < 8; c++) {
                 char p = b[r][c];
 
-                String symbol = switch (p) {
-                    // Bidak Putih
+                // Warna seluruh petak
+                String bg = (r + c) % 2 == 0 ? LIGHT : DARK;
+
+                String piece = switch (p) {
                     case 'K' -> "\u2654";
                     case 'Q' -> "\u2655";
                     case 'R' -> "\u2656";
                     case 'B' -> "\u2657";
                     case 'N' -> "\u2658";
                     case 'P' -> "\u2659";
-
-                    // Bidak hitam
                     case 'k' -> "\u265A";
                     case 'q' -> "\u265B";
                     case 'r' -> "\u265C";
                     case 'b' -> "\u265D";
                     case 'n' -> "\u265E";
                     case 'p' -> "\u265F";
-
                     default -> " ";
                 };
 
-                System.out.print(symbol + " | ");
+                String fg = p == 0
+                        ? ""
+                        : Character.isUpperCase(p)
+                                ? WHITE_PIECE
+                                : BLACK_PIECE;
+
+                // Background tetap diwarnai meskipun petak kosong
+                System.out.print(bg + fg + " " + piece + " " + RESET + "|");
             }
 
-            System.out.println(8 - r);
-            System.out.println("  +---+---+---+---+---+---+---+---+");
+            System.out.println(" " + (8 - r));
         }
 
+        System.out.print("  +");
+
+        for (int c = 0; c < 8; c++)
+            System.out.print("---+");
+
+        System.out.println();
         System.out.println("    a   b   c   d   e   f   g   h");
+        System.out.println();
     }
+
+    // ================= MOVE GENERATION =================
 
     List<Move> pseudo(boolean w) {
         List<Move> out = new ArrayList<>();
@@ -600,6 +644,7 @@ class Board {
                             if (dr != 0 || dc != 0)
                                 addStep(out, r, c, r + dr, c + dc, w);
 
+                    // White castling
                     if (w && r == 7 && c == 4 && !inCheck(true)) {
                         if (wk && b[7][5] == 0 && b[7][6] == 0
                                 && b[7][7] == 'R'
@@ -614,6 +659,7 @@ class Board {
                             out.add(new Move(7, 4, 7, 2, 'q'));
                     }
 
+                    // Black castling
                     if (!w && r == 0 && c == 4 && !inCheck(false)) {
                         if (bk && b[0][5] == 0 && b[0][6] == 0
                                 && b[0][7] == 'r'
@@ -647,7 +693,8 @@ class Board {
                                     };
 
                     for (int[] v : dirs) {
-                        int nr = r + v[0], nc = c + v[1];
+                        int nr = r + v[0];
+                        int nc = c + v[1];
 
                         while (inside(nr, nc)) {
                             if (b[nr][nc] == 0)
@@ -655,6 +702,7 @@ class Board {
                             else {
                                 if (enemy(b[nr][nc], w))
                                     out.add(new Move(r, c, nr, nc, 'q'));
+
                                 break;
                             }
 
@@ -698,6 +746,8 @@ class Board {
         return out;
     }
 
+    // ================= MAKE MOVE =================
+
     void make(Move m) {
         makeRaw(m);
 
@@ -725,14 +775,14 @@ class Board {
         b[m.tr][m.tc] = p;
         b[m.fr][m.fc] = 0;
 
-        // Promosi
+        // Pawn promotion
         if (Character.toLowerCase(p) == 'p'
                 && m.tr == (w ? 0 : 7))
             b[m.tr][m.tc] = w
                     ? Character.toUpperCase(m.promotion)
                     : m.promotion;
 
-        // Castling
+        // White castling
         if (p == 'K') {
             wk = false;
             wq = false;
@@ -748,6 +798,7 @@ class Board {
             }
         }
 
+        // Black castling
         if (p == 'k') {
             bk = false;
             bq = false;
@@ -763,7 +814,7 @@ class Board {
             }
         }
 
-        // Hak castling hilang jika rook bergerak atau tertangkap
+        // Castling rights lost when rook moves or is captured
         if (m.fr == 7 && m.fc == 0 || m.tr == 7 && m.tc == 0)
             wq = false;
 
@@ -791,8 +842,11 @@ class Board {
         whiteToMove = !whiteToMove;
     }
 
+    // ================= CHECK DETECTION =================
+
     boolean inCheck(boolean w) {
-        int kr = -1, kc = -1;
+        int kr = -1;
+        int kc = -1;
         char king = w ? 'K' : 'k';
 
         for (int r = 0; r < 8; r++)
@@ -839,7 +893,8 @@ class Board {
         };
 
         for (int i = 0; i < 8; i++) {
-            int nr = r + dirs[i][0], nc = c + dirs[i][1];
+            int nr = r + dirs[i][0];
+            int nc = c + dirs[i][1];
 
             while (inside(nr, nc)) {
                 char p = b[nr][nc];
@@ -864,6 +919,8 @@ class Board {
 
         return false;
     }
+
+    // ================= GAME STATUS =================
 
     String status() {
         List<Move> m = legalMoves();
@@ -904,6 +961,8 @@ class Board {
 
         return false;
     }
+
+    // ================= FEN =================
 
     String positionKey() {
         StringBuilder s = new StringBuilder();
@@ -1003,6 +1062,8 @@ class Board {
     }
 }
 
+// ================= CHESS AI =================
+
 class ChessAI {
     private final int depth;
     private static final int INF = 1_000_000;
@@ -1018,7 +1079,8 @@ class ChessAI {
             return null;
 
         Move best = moves.get(0);
-        int alpha = -INF, beta = INF;
+        int alpha = -INF;
+        int beta = INF;
 
         boolean maximizing = b.whiteToMove;
         int bestScore = maximizing ? -INF : INF;
@@ -1124,6 +1186,7 @@ class ChessAI {
 
     private List<Move> ordered(Board b, List<Move> moves) {
         moves.sort((x, y) -> Integer.compare(value(b, y), value(b, x)));
+
         return moves;
     }
 
