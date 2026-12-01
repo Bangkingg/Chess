@@ -1,4 +1,3 @@
-
 package chess;
 
 import java.io.BufferedReader;
@@ -536,13 +535,10 @@ class Board {
         System.out.println("    a   b   c   d   e   f   g   h");
 
         for (int r = 0; r < 8; r++) {
-            System.out.print("  +");
-
-            for (int c = 0; c < 8; c++)
-                System.out.print("---+");
-
-            System.out.println();
-            System.out.print((8 - r) + " |");
+            System.out.println(r == 0
+                    ? "  ┌" + "───┬".repeat(7) + "───┐"
+                    : "  ├" + "───┼".repeat(7) + "───┤");
+            System.out.print((8 - r) + " │");
 
             for (int c = 0; c < 8; c++) {
                 char p = b[r][c];
@@ -551,12 +547,12 @@ class Board {
                 String bg = (r + c) % 2 == 0 ? LIGHT : DARK;
 
                 String piece = switch (p) {
-                    case 'K' -> "\u2654";
-                    case 'Q' -> "\u2655";
-                    case 'R' -> "\u2656";
-                    case 'B' -> "\u2657";
-                    case 'N' -> "\u2658";
-                    case 'P' -> "\u2659";
+                    case 'K' -> "\u265A";
+                    case 'Q' -> "\u265B";
+                    case 'R' -> "\u265C";
+                    case 'B' -> "\u265D";
+                    case 'N' -> "\u265E";
+                    case 'P' -> "\u265F";
                     case 'k' -> "\u265A";
                     case 'q' -> "\u265B";
                     case 'r' -> "\u265C";
@@ -573,18 +569,13 @@ class Board {
                                 : BLACK_PIECE;
 
                 // Background tetap diwarnai meskipun petak kosong
-                System.out.print(bg + fg + " " + piece + " " + RESET + "|");
+                System.out.print(bg + fg + " " + piece + " " + RESET + "│");
             }
 
             System.out.println(" " + (8 - r));
         }
 
-        System.out.print("  +");
-
-        for (int c = 0; c < 8; c++)
-            System.out.print("---+");
-
-        System.out.println();
+        System.out.println("  └" + "───┴".repeat(7) + "───┘");
         System.out.println("    a   b   c   d   e   f   g   h");
         System.out.println();
     }
