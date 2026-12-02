@@ -1,6 +1,7 @@
 package chess;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -15,9 +16,64 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Scanner;
 
+import javax.sound.sampled.*;;
+
 public class Main {
     public static void main(String[] args) {
         new ChessGame().run();
+    }
+}
+
+/**
+ * Music player
+ */
+class Music {
+
+    private String calmPath1 = "Chess\\src\\main\\java\\chess\\audio\\calm1.wav";
+    private String calmPath2 = "Chess\\src\\main\\java\\chess\\audio\\calm2.wav";
+    private String intensePath1 = "Chess\\src\\main\\java\\chess\\audio\\intense1.wav";
+    private String intensePath2 = "Chess/src/main/java/chess/audio/intense2.wav";
+    private String mikuPath = "Chess/src/main/java/chess/audio/mew_boss.wav";
+
+    private Clip clip;
+
+    public void Play(String filePath) {
+        if (filePath == null) {
+            return;
+        }
+
+        new Thread(() -> {
+            try {
+                File file = new File(filePath);
+                AudioInputStream audioStream = AudioSystem.getAudioInputStream(file);
+                clip = AudioSystem.getClip();
+                clip.open(audioStream);
+                clip.loop(Clip.LOOP_CONTINUOUSLY);
+                clip.start();
+            } catch (Exception e) {
+                System.err.println("Playback error: " + e.getMessage());
+            }
+        }).start();
+    }
+
+    public void calmPlay1() {
+        Play(calmPath1);
+    }
+
+    public void calmPlay2() {
+        Play(calmPath2);
+    }
+
+    public void intensePlay1() {
+        Play(intensePath1);
+    }
+    
+    public void intensePlay2() {
+        Play(intensePath2);
+    }
+
+    public void mikuPlay() {
+        Play(mikuPath);
     }
 }
 
@@ -29,6 +85,7 @@ class ChessGame {
 
     private boolean humanWhite = true;
     private int difficulty = 3;
+    private int musicSelection = 1;
     private long whiteMillis = 10 * 60_000L;
     private long blackMillis = 10 * 60_000L;
     private long turnStarted;
@@ -55,6 +112,42 @@ class ChessGame {
                     Integer.parseInt(in.nextLine().trim())));
         } catch (Exception ignored) {
             difficulty = 2;
+        }
+
+        System.out.println("Mood Musik: ");
+        System.out.println("1. Calm 1 (Miles Edgeworth: Ace Attorney Investigation 2 - Mind Chess ~ Opening Move)");
+        System.out.println("2. Calm 2 (Phoenix Wright: Ace Attorney - Court Begins)");
+        System.out.println("3. Intense 1 (Miles Edgeworth: Ace Attorney Investigation 2 - Mind Chess ~ Endgame)");
+        System.out.println("4. Intense 2 (Super Robot Wars V - Sugoshin ~ The Guardian (JAM Project))");
+        System.out.println("5. Hatsune Miku (Deltarune - Cutie Mew Mew Magic (Toby Fox & Camellia))");
+        System.out.println("6. No music");
+        System.out.print("Pilhan: ");
+
+        try {
+            musicSelection = Math.max(1, Math.min(6,
+                Integer.parseInt(in.nextLine().trim())));
+        } catch (Exception ignored) {
+            musicSelection = 6;
+        }
+
+        Music music = new Music();
+        switch (musicSelection) {
+            case 1:
+                music.calmPlay1();;
+                break;
+            case 2:
+                music.calmPlay2();
+                break;
+            case 3:
+                music.intensePlay1();
+                break;
+            case 4:
+                music.intensePlay2();
+                break;
+            case 5:
+                music.mikuPlay();
+            default:
+                break;
         }
 
         System.out.println("\nHalo, " + name
