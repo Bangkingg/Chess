@@ -46,14 +46,6 @@ git clone -b dev https://github.com/USERNAME/ChessMaster.git
 cd ChessMaster
 ```
 
-### Menggunakan Maven
-
-```bash
-mvn compile exec:java
-```
-
-### Tanpa Maven
-
 Compile:
 
 ```bash

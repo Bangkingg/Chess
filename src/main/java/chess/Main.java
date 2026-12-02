@@ -16,7 +16,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Scanner;
 
-import javax.sound.sampled.*;;
+import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.Clip;;
 
 public class Main {
     public static void main(String[] args) {
@@ -29,11 +31,11 @@ public class Main {
  */
 class Music {
 
-    private String calmPath1 = "Chess\\src\\main\\java\\chess\\audio\\calm1.aifc";
-    private String calmPath2 = "Chess\\src\\main\\java\\chess\\audio\\calm2.aifc";
-    private String intensePath1 = "Chess\\src\\main\\java\\chess\\audio\\intense1.aifc";
-    private String intensePath2 = "Chess/src/main/java/chess/audio/intense2.aifc";
-    private String mikuPath = "Chess/src/main/java/chess/audio/mew_boss.aifc";
+    private String calmPath1 = "src/main/java/chess/audio/calm1.aifc";
+    private String calmPath2 = "src/main/java/chess/audio/calm2.aifc";
+    private String intensePath1 = "src/main/java/chess/audio/intense1.aifc";
+    private String intensePath2 = "src/main/java/chess/audio/intense2.aifc";
+    private String mikuPath = "src/main/java/chess/audio/mew_boss.aifc";
 
     private Clip clip;
 
@@ -67,7 +69,7 @@ class Music {
     public void intensePlay1() {
         Play(intensePath1);
     }
-    
+
     public void intensePlay2() {
         Play(intensePath2);
     }
@@ -125,7 +127,7 @@ class ChessGame {
 
         try {
             musicSelection = Math.max(1, Math.min(6,
-                Integer.parseInt(in.nextLine().trim())));
+                    Integer.parseInt(in.nextLine().trim())));
         } catch (Exception ignored) {
             musicSelection = 6;
         }
@@ -133,7 +135,8 @@ class ChessGame {
         Music music = new Music();
         switch (musicSelection) {
             case 1:
-                music.calmPlay1();;
+                music.calmPlay1();
+                ;
                 break;
             case 2:
                 music.calmPlay2();
