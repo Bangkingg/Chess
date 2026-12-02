@@ -29,11 +29,11 @@ public class Main {
  */
 class Music {
 
-    private String calmPath1 = "Chess\\src\\main\\java\\chess\\audio\\calm1.wav";
-    private String calmPath2 = "Chess\\src\\main\\java\\chess\\audio\\calm2.wav";
-    private String intensePath1 = "Chess\\src\\main\\java\\chess\\audio\\intense1.wav";
-    private String intensePath2 = "Chess/src/main/java/chess/audio/intense2.wav";
-    private String mikuPath = "Chess/src/main/java/chess/audio/mew_boss.wav";
+    private String calmPath1 = "Chess\\src\\main\\java\\chess\\audio\\calm1.aifc";
+    private String calmPath2 = "Chess\\src\\main\\java\\chess\\audio\\calm2.aifc";
+    private String intensePath1 = "Chess\\src\\main\\java\\chess\\audio\\intense1.aifc";
+    private String intensePath2 = "Chess/src/main/java/chess/audio/intense2.aifc";
+    private String mikuPath = "Chess/src/main/java/chess/audio/mew_boss.aifc";
 
     private Clip clip;
 
