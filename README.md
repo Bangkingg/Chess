@@ -46,7 +46,7 @@ cd ChessMaster
 Compile:
 
 ```bash
-javac -encoding UTF-8 -d out src/main/java/chess/Main.java
+javac -d out src/main/java/chess/*.java
 ```
 
 Jalankan:
