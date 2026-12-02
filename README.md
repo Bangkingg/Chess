@@ -17,7 +17,6 @@ Game catur berbasis **Java 17** dengan mode Player vs Computer (PvE). Project in
 - **Move History** – Menampilkan riwayat langkah permainan.
 - **Game Timer** – Timer sederhana untuk pemain putih dan hitam.
 - **Save & Load** – Menyimpan dan memuat permainan menggunakan format FEN.
-- **Music Player** – Dengarkan musik dari pilihan yang tersedia sambil bermain.
 
 ## Teknologi
 
@@ -26,14 +25,12 @@ Game catur berbasis **Java 17** dengan mode Player vs Computer (PvE). Project in
 - Minimax Algorithm
 - Alpha-Beta Pruning
 - Unicode Chess Symbols
-- Maven (opsional)
 
 ## Persiapan
 
 Pastikan perangkat sudah memiliki:
 
 - JDK 17 atau lebih baru.
-- Maven (jika menggunakan Maven).
 - Terminal yang mendukung UTF-8.
 - Font yang mendukung simbol Unicode catur agar tampilan bidak terlihat dengan benar.
 
