@@ -17,6 +17,7 @@ Game catur berbasis **Java 17** dengan mode Player vs Computer (PvE). Project in
 - **Move History** – Menampilkan riwayat langkah permainan.
 - **Game Timer** – Timer sederhana untuk pemain putih dan hitam.
 - **Save & Load** – Menyimpan dan memuat permainan menggunakan format FEN.
+- **Music Player** – Dengarkan musik dari pilihan yang tersedia sambil bermain.
 
 ## Teknologi
 
