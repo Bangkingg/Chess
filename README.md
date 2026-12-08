@@ -11,7 +11,8 @@ Game catur berbasis **Java 17** dengan mode Player vs Computer (PvE). Project in
 - **Special Moves** – Mendukung Castling, En Passant, dan Pawn Promotion.
 - **Deteksi Kondisi Permainan** – Check, Checkmate, dan Stalemate.
 - **Draw Detection** – Mendukung aturan 50 langkah, Threefold Repetition, dan Insufficient Material.
-- **Artificial Intelligence** – Menggunakan algoritma Minimax dengan Alpha-Beta Pruning.
+- **Artificial Intelligence** – Menggunakan algoritma Minimax dengan Alpha-Beta Pruning dan Iterative Deepening.
+- **AI Berperilaku Seperti Manusia** – Langkah yang jelas dimainkan hampir instan, sedangkan posisi sulit dipikirkan selama beberapa detik.
 - **Tingkat Kesulitan AI** – Easy, Medium, dan Hard.
 - **Undo** – Membatalkan langkah terakhir.
 - **Move History** – Menampilkan riwayat langkah permainan.
@@ -24,6 +25,7 @@ Game catur berbasis **Java 17** dengan mode Player vs Computer (PvE). Project in
 - Object-Oriented Programming (OOP)
 - Minimax Algorithm
 - Alpha-Beta Pruning
+- Iterative Deepening
 - Unicode Chess Symbols
 
 ## Persiapan
@@ -39,14 +41,14 @@ Pastikan perangkat sudah memiliki:
 Clone repository:
 
 ```bash
-git clone -b dev https://github.com/USERNAME/ChessMaster.git
-cd ChessMaster
+git clone https://github.com/Bangkingg/Chess.git
+cd Chess
 ```
 
 Compile:
 
 ```bash
-javac -d out src/main/java/chess/*.java
+javac -encoding UTF-8 -d out src/main/java/chess/*.java src/main/java/chess/board/*.java
 ```
 
 Jalankan:
@@ -97,23 +99,40 @@ java "-Dfile.encoding=UTF-8" -cp out chess.Main
 
 ## Tingkat Kesulitan AI
 
-| Level | Tingkat | Kedalaman Pencarian |
+AI menggunakan **Iterative Deepening**: pencarian dimulai dari kedalaman 1 lalu diperdalam terus sampai waktu berpikir habis. Langkah terbaik dari kedalaman terakhir yang selesai dipakai sebagai langkah komputer.
+
+| Level | Tingkat | Waktu Berpikir (posisi sulit) |
 |---|---|---|
-| 1 | Easy | 1 ply |
-| 2 | Medium | 2 ply |
-| 3 | Hard | 3 ply |
+| 1 | Easy | 1–3 detik |
+| 2 | Medium | 2–5 detik |
+| 3 | Hard | 3–7 detik |
+
+Waktu berpikir diacak dalam rentang tersebut agar terasa seperti pemain manusia. Untuk **langkah yang jelas**, AI langsung bermain (sekitar 0,2 detik), yaitu:
+
+- hanya ada satu langkah legal, atau
+- satu langkah jauh lebih unggul dibanding yang lain (misalnya memakan bidak gratis atau memberi skakmat).
 
 AI menggunakan Minimax untuk menentukan langkah terbaik berdasarkan evaluasi material dan posisi bidak. Alpha-Beta Pruning digunakan untuk mengurangi jumlah pencarian yang tidak diperlukan.
 
 ## Struktur Project
 
 ```text
-ChessMaster/
+Chess/
 ├── src/
 │   └── main/
 │       └── java/
 │           └── chess/
-│               └── Main.java
+│               ├── audio/        (musik latar)
+│               ├── board/        (Board, Move, MoveGenerator, Fen, dll.)
+│               ├── ChessAI.java
+│               ├── ChessClock.java
+│               ├── ChessGame.java
+│               ├── GameStorage.java
+│               ├── LiveDisplay.java
+│               ├── Main.java
+│               ├── Music.java
+│               ├── SanNotation.java
+│               └── Snapshot.java
 ├── out/
 ├── pom.xml
 └── README.md
@@ -123,12 +142,11 @@ ChessMaster/
 
 Chess Master merupakan project pembelajaran Java OOP yang berfokus pada penerapan logika permainan catur, struktur program berbasis objek, serta algoritma pencarian AI.
 
-Project ini masih merupakan engine pembelajaran, bukan engine catur untuk kompetisi. AI menggunakan evaluasi material dan posisi sederhana dengan kedalaman pencarian 1–3 ply. Level Hard dapat membutuhkan waktu berpikir lebih lama.
+Project ini masih merupakan engine pembelajaran, bukan engine catur untuk kompetisi. AI menggunakan evaluasi material dan posisi sederhana dan pencarian berbasis waktu (Iterative Deepening). Level Hard dapat berpikir hingga sekitar 7 detik pada posisi yang sulit.
 
 Beberapa pengembangan yang dapat dilakukan selanjutnya:
 
 - Menambahkan unit testing menggunakan JUnit.
-- Mengimplementasikan Iterative Deepening.
 - Menambahkan Transposition Table.
 - Mengembangkan evaluasi posisi dan endgame.
 - Melakukan pengujian validasi langkah menggunakan Perft.
