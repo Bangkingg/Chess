@@ -37,7 +37,7 @@ public final class BoardRenderer {
         StringBuilder s = new StringBuilder();
         Move last = board.lastMove;
 
-        s.append("       CHESS MASTER\n");
+        s.append(" ".repeat(12)).append("CHESS MASTER\n"); // centered over the board frame
         s.append(FILES).append('\n');
 
         for (int r = 0; r < 8; r++) {

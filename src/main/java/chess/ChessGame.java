@@ -26,6 +26,8 @@ class ChessGame {
     private String message = "";
 
     private boolean humanWhite = true;
+    private String playerName = "Player";
+    private String computerName = "Komputer";
     private int difficulty = 3;
 
     void run() {
@@ -34,16 +36,18 @@ class ChessGame {
                         + "       CHESS MASTER - JAVA OOP\n"
                         + "====================================");
 
-        String name = askName();
+        String name = playerName = askName();
         humanWhite = askHumanWhite();
         difficulty = askDifficulty();
         startMusic(askMusic());
+        computerName = "Komputer (" + levelName(difficulty) + ")";
 
         System.out.println("\nHalo, " + name
                 + "! Masukkan langkah dengan notasi catur seperti e4, Nf3, Bc4.\n"
                 + "Ketik help untuk perintah.\n");
 
-        display = new LiveDisplay(clock, difficulty);
+        display = new LiveDisplay(clock,
+                whiteName(), blackName());
         clock.start();
         display.start();
 
@@ -61,14 +65,16 @@ class ChessGame {
 
             if (!status.equals("PLAYING")) {
                 display.stop();
-                System.out.println("HASIL: " + status);
+                System.out.println("HASIL: " + status
+                        .replace("WHITE", whiteName())
+                        .replace("BLACK", blackName()));
                 break;
             }
 
             if (clock.expired(whiteTurn)) {
                 display.stop();
                 System.out.println("Waktu habis. "
-                        + (whiteTurn ? "BLACK" : "WHITE")
+                        + (whiteTurn ? blackName() : whiteName())
                         + " menang!");
                 break;
             }
@@ -111,6 +117,20 @@ class ChessGame {
 
         System.out.println("\nRiwayat langkah:");
         history.forEach(System.out::println);
+    }
+
+    // ================= PLAYER NAMES =================
+
+    private String whiteName() {
+        return humanWhite ? playerName : computerName;
+    }
+
+    private String blackName() {
+        return humanWhite ? computerName : playerName;
+    }
+
+    private static String levelName(int level) {
+        return level == 1 ? "Easy" : level == 2 ? "Medium" : "Hard";
     }
 
     // ================= SETUP PROMPTS =================
@@ -246,8 +266,7 @@ class ChessGame {
             case "resign" -> {
                 display.stop();
                 System.out.println(
-                        (humanWhite ? "WHITE" : "BLACK")
-                                + " menyerah. Komputer menang!");
+                        playerName + " menyerah. " + computerName + " menang!");
                 System.exit(0);
             }
 
