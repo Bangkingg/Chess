@@ -1,4 +1,4 @@
-package chess;
+package chess.board;
 
 /** FEN import/export. */
 final class Fen {

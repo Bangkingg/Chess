@@ -1,4 +1,4 @@
-package chess;
+package chess.board;
 
 import java.util.HashMap;
 import java.util.List;
@@ -8,18 +8,21 @@ import java.util.Map;
  * Board STATE and applying moves only.
  * Rendering, move generation, game status and FEN live in their own classes.
  */
-class Board {
-    char[][] b = new char[8][8];
+public class Board {
+    public char[][] b = new char[8][8];
 
-    boolean whiteToMove = true;
+    public boolean whiteToMove = true;
     boolean wk = true, wq = true, bk = true, bq = true;
 
     int epRow = -1, epCol = -1;
     int halfmove = 0, fullmove = 1;
 
+    /** Last move played with make(); used by the renderer to highlight squares. */
+    public Move lastMove = null;
+
     Map<String, Integer> repetitions = new HashMap<>();
 
-    Board() {
+    public Board() {
         setup();
     }
 
@@ -31,7 +34,7 @@ class Board {
         return new Board(true);
     }
 
-    Board copy() {
+    public Board copy() {
         Board n = new Board(true);
 
         for (int r = 0; r < 8; r++)
@@ -47,6 +50,7 @@ class Board {
         n.epCol = epCol;
         n.halfmove = halfmove;
         n.fullmove = fullmove;
+        n.lastMove = lastMove;
 
         n.repetitions = new HashMap<>(repetitions);
 
@@ -68,7 +72,7 @@ class Board {
 
     // ================= HELPERS =================
 
-    static boolean white(char p) {
+    public static boolean white(char p) {
         return Character.isUpperCase(p);
     }
 
@@ -82,8 +86,9 @@ class Board {
 
     // ================= MAKE MOVE =================
 
-    void make(Move m) {
+    public void make(Move m) {
         makeRaw(m);
+        lastMove = m;
         repetitions.merge(positionKey(), 1, Integer::sum);
     }
 
@@ -196,10 +201,27 @@ class Board {
     // Thin wrappers so existing callers (Game, AI, ...) keep compiling.
     // Remove them once callers use the new classes directly.
 
-    void print()                { BoardRenderer.print(this); }
-    List<Move> legalMoves()     { return MoveGenerator.legalMoves(this); }
-    boolean inCheck(boolean w)  { return MoveGenerator.inCheck(this, w); }
-    String status()             { return GameStatus.of(this); }
-    String toFEN()              { return Fen.toFEN(this); }
-    static Board fromFEN(String fen) { return Fen.fromFEN(fen); }
+    public void print() {
+        BoardRenderer.print(this);
+    }
+
+    public List<Move> legalMoves() {
+        return MoveGenerator.legalMoves(this);
+    }
+
+    public boolean inCheck(boolean w) {
+        return MoveGenerator.inCheck(this, w);
+    }
+
+    public String status() {
+        return GameStatus.of(this);
+    }
+
+    public String toFEN() {
+        return Fen.toFEN(this);
+    }
+
+    public static Board fromFEN(String fen) {
+        return Fen.fromFEN(fen);
+    }
 }

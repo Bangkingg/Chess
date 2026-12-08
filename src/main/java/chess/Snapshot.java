@@ -1,5 +1,7 @@
 package chess;
 
+import chess.board.Board;
+
 class Snapshot {
     final Board board;
     final int historySize;
