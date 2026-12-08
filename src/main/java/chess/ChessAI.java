@@ -6,11 +6,26 @@ import chess.board.Board;
 import chess.board.Move;
 
 class ChessAI {
-    private final int depth;
     private static final int INF = 1_000_000;
+    private static final int MAX_DEPTH = 40;
+
+    // Human-like pacing: obvious moves are played almost instantly, hard
+    // positions get a random "thinking" time. Range (ms) depends on level.
+    private static final long EASY_MOVE_MILLIS = 200;
+    private static final int OBVIOUS_MARGIN = 300; // centipawns
+    private final long minThink;
+    private final long maxThink;
+    private long deadline;
+
+    private static class TimeUp extends RuntimeException {
+        TimeUp() {
+            super(null, null, false, false);
+        }
+    }
 
     ChessAI(int level) {
-        depth = level == 1 ? 1 : level == 2 ? 2 : 3;
+        minThink = level == 1 ? 1_000 : level == 2 ? 2_000 : 3_000;
+        maxThink = level == 1 ? 3_000 : level == 2 ? 5_000 : 7_000;
     }
 
     Move bestMove(Board b) {
@@ -19,6 +34,63 @@ class ChessAI {
         if (moves.isEmpty())
             return null;
 
+        long budget = isObvious(b, moves)
+                ? EASY_MOVE_MILLIS
+                : minThink + (long) (Math.random() * (maxThink - minThink));
+
+        deadline = System.currentTimeMillis() + budget;
+
+        Move best = ordered(b, moves).get(0);
+
+        // Iterative deepening within the time budget; keep the best move
+        // from the last fully completed depth.
+        for (int depth = 1; depth <= MAX_DEPTH; depth++) {
+            try {
+                best = searchRoot(b, moves, depth, best);
+            } catch (TimeUp e) {
+                break;
+            }
+        }
+
+        return best;
+    }
+
+    // An "easy" move: only one legal move, or one move clearly beats all
+    // others (wins material, delivers mate) in a shallow search.
+    private boolean isObvious(Board b, List<Move> moves) {
+        if (moves.size() == 1)
+            return true;
+
+        boolean white = b.whiteToMove;
+        int best = white ? -INF : INF;
+        int second = best;
+
+        deadline = Long.MAX_VALUE;
+
+        for (Move m : moves) {
+            Board n = b.copy();
+            n.make(m);
+            int sc = minimax(n, 1, -INF, INF);
+
+            if (!white)
+                sc = -sc;
+
+            if (sc > best) {
+                second = best;
+                best = sc;
+            } else if (sc > second) {
+                second = sc;
+            }
+        }
+
+        return best - second >= OBVIOUS_MARGIN;
+    }
+
+    private Move searchRoot(Board b, List<Move> moves, int depth, Move previousBest) {
+        // Try the previous iteration's best move first.
+        moves.remove(previousBest);
+        moves.add(0, previousBest);
+
         Move best = moves.get(0);
         int alpha = -INF;
         int beta = INF;
@@ -26,7 +98,7 @@ class ChessAI {
         boolean maximizing = b.whiteToMove;
         int bestScore = maximizing ? -INF : INF;
 
-        for (Move m : ordered(b, moves)) {
+        for (Move m : moves) {
             Board n = b.copy();
             n.make(m);
 
@@ -47,6 +119,9 @@ class ChessAI {
     }
 
     private int minimax(Board b, int d, int alpha, int beta) {
+        if (System.currentTimeMillis() >= deadline)
+            throw new TimeUp();
+
         String st = b.status();
 
         if (!st.equals("PLAYING")) {
