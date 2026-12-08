@@ -2,6 +2,9 @@ package chess;
 
 import java.util.List;
 
+import chess.board.Board;
+import chess.board.Move;
+
 class ChessAI {
     private final int depth;
     private static final int INF = 1_000_000;

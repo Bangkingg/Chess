@@ -1,12 +1,12 @@
-package chess;
+package chess.board;
 
 import java.util.Objects;
 
-class Move {
-    final int fr, fc, tr, tc;
-    final char promotion;
+public class Move {
+    public final int fr, fc, tr, tc;
+    public final char promotion;
 
-    Move(int fr, int fc, int tr, int tc, char promotion) {
+    public Move(int fr, int fc, int tr, int tc, char promotion) {
         this.fr = fr;
         this.fc = fc;
         this.tr = tr;
