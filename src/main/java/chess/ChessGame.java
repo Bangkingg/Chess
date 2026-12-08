@@ -32,9 +32,9 @@ class ChessGame {
 
     void run() {
         System.out.println(
-                "====================================\n"
-                        + "       CHESS MASTER - JAVA OOP\n"
-                        + "====================================");
+                "------------------------------------\n"
+                        + "            Setup\n"
+                        + "------------------------------------");
 
         String name = playerName = askName();
         humanWhite = askHumanWhite();

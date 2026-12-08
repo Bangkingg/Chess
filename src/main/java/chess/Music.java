@@ -17,9 +17,12 @@ class Music {
     private Clip clip;
 
     public void Play(String filePath) {
+        
         if (filePath == null) {
             return;
         }
+
+        stop();
 
         new Thread(() -> {
             try {
@@ -53,5 +56,14 @@ class Music {
 
     public void mikuPlay() {
         Play(mikuPath);
+    }
+
+    public void stop() {
+        if (clip != null) {
+            clip.stop();
+            clip.close();
+            clip = null;
+        }
+
     }
 }
