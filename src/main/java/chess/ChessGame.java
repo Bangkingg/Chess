@@ -143,7 +143,7 @@ class ChessGame {
         "1. Rapid (10 Menit)\n" +
         "2. Blitz (3 menit)\n" +
         "3. Bullet (1 menit)\n" +
-        "4. Particle Accelerator (10 detik)\n" +
+        "4. Particle Accelerator (5 detik)\n" +
         "Pilihan: ");
 
         try {
@@ -166,7 +166,7 @@ class ChessGame {
                 clock = new ChessClock(60_000L);
                 break;
             case 4:
-                clock = new ChessClock(10_000L);
+                clock = new ChessClock(5_000L);
                 break;
             default:
                 break;
