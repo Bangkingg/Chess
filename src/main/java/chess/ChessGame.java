@@ -4,6 +4,7 @@ import chess.board.Board;
 import chess.board.Move;
 
 import java.io.IOException;
+import java.time.Clock;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -20,7 +21,6 @@ class ChessGame {
     private Board board = new Board();
     private final List<String> history = new ArrayList<>();
     private final Deque<Snapshot> undo = new ArrayDeque<>();
-    private final ChessClock clock = new ChessClock(10 * 60_000L);
 
     private LiveDisplay display;
     private String message = "";
@@ -29,6 +29,7 @@ class ChessGame {
     private String playerName = "Player";
     private String computerName = "Komputer";
     private int difficulty = 3;
+    private ChessClock clock = new ChessClock(10 * 60_000L);
 
     void run() {
         System.out.println(
@@ -39,7 +40,9 @@ class ChessGame {
         String name = playerName = askName();
         humanWhite = askHumanWhite();
         difficulty = askDifficulty();
+        clockChoice(askClock());
         startMusic(askMusic());
+
         computerName = "Komputer (" + levelName(difficulty) + ")";
 
         System.out.println("\nHalo, " + name
@@ -134,6 +137,43 @@ class ChessGame {
     }
 
     // ================= SETUP PROMPTS =================
+
+    private int askClock() {
+        System.out.println("Pilih Mode: \n" + 
+        "1. Rapid (10 Menit)\n" +
+        "2. Blitz (3 menit)\n" +
+        "3. Bullet (1 menit)\n" +
+        "4. Particle Accelerator (5 detik)\n" +
+        "Pilihan: ");
+
+        try {
+            return Math.max(1, Math.min(4, Integer.parseInt(in.nextLine().trim())));
+        } catch (Exception ignored) {
+            return 4;
+        }
+
+    }
+
+    private void clockChoice(int choice) {
+        switch (choice) {
+            case 1:
+                clock = new ChessClock(10 * 60_000L);
+                break;
+            case 2:
+                clock = new ChessClock(3 * 60_000L);
+                break;
+            case 3:
+                clock = new ChessClock(60_000L);
+                break;
+            case 4:
+                clock = new ChessClock(5_000L);
+                break;
+            default:
+                break;
+        }
+
+
+    }
 
     private String askName() {
         System.out.print("Nama pemain: ");
